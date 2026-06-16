@@ -1,0 +1,1346 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stratoplastica — Impressão 3D Artesanal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;600;700;800;900&family=Barlow:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black:   #0A0A0A;
+    --g1:      #1A1A18;
+    --g2:      #2E2E2A;
+    --g3:      #48483E;
+    --grey:    #888880;
+    --amber:   #EF9F27;
+    --amber-d: #BA7517;
+    --amber-l: #FAC775;
+    --off:     #F5F5F0;
+    --white:   #FFFFFF;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--off);
+    font-family: 'Barlow', sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* ── NOISE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E");
+    opacity: 0.025;
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.25rem 4rem;
+    background: rgba(10,10,10,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--g2);
+  }
+
+  .nav-logo {
+    display: flex;
+    flex-direction: column;
+    line-height: 1;
+    text-decoration: none;
+  }
+
+  .nav-logo .top {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 1.4rem;
+    letter-spacing: -0.03em;
+    color: var(--white);
+  }
+
+  .nav-logo .bot {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 300;
+    font-size: 1.15rem;
+    letter-spacing: 0.18em;
+    color: var(--amber);
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 2.5rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 600;
+    font-size: 0.85rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--grey);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .nav-links a:hover { color: var(--amber); }
+
+  .nav-cta {
+    background: var(--amber);
+    color: var(--black) !important;
+    padding: 0.5rem 1.25rem;
+    border-radius: 2px;
+    font-weight: 700 !important;
+    transition: background 0.2s !important;
+  }
+
+  .nav-cta:hover { background: var(--amber-l) !important; color: var(--black) !important; }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    padding: 0 4rem;
+    padding-top: 80px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    right: -10%;
+    top: -20%;
+    width: 70%;
+    height: 140%;
+    background: var(--g1);
+    transform: skewX(-8deg);
+    z-index: 0;
+  }
+
+  .hero::after {
+    content: '';
+    position: absolute;
+    right: 5%;
+    top: -10%;
+    width: 2px;
+    height: 120%;
+    background: linear-gradient(to bottom, transparent, var(--amber), transparent);
+    opacity: 0.4;
+    z-index: 1;
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    max-width: 560px;
+    animation: fadeUp 0.9s ease both;
+  }
+
+  .hero-eyebrow {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.3em;
+    color: var(--amber);
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .hero-eyebrow::before {
+    content: '';
+    display: block;
+    width: 32px;
+    height: 1px;
+    background: var(--amber);
+  }
+
+  .hero-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: clamp(3.5rem, 6vw, 6rem);
+    line-height: 0.92;
+    letter-spacing: -0.02em;
+    color: var(--white);
+    margin-bottom: 0.15em;
+  }
+
+  .hero-title span {
+    display: block;
+    color: var(--amber);
+    font-weight: 300;
+    letter-spacing: 0.12em;
+    font-size: 0.65em;
+  }
+
+  .hero-sub {
+    font-size: 1.05rem;
+    color: var(--grey);
+    font-weight: 300;
+    margin: 1.75rem 0 2.5rem;
+    line-height: 1.7;
+    max-width: 420px;
+  }
+
+  .hero-sub strong { color: var(--off); font-weight: 500; }
+
+  .hero-btns {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .btn-primary {
+    background: var(--amber);
+    color: var(--black);
+    padding: 0.9rem 2rem;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 0.9rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    border: none;
+    border-radius: 2px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.2s, transform 0.15s;
+    display: inline-block;
+  }
+
+  .btn-primary:hover { background: var(--amber-l); transform: translateY(-1px); }
+
+  .btn-outline {
+    background: transparent;
+    color: var(--off);
+    padding: 0.9rem 2rem;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 600;
+    font-size: 0.9rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    border: 1px solid var(--g3);
+    border-radius: 2px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: border-color 0.2s, color 0.2s, transform 0.15s;
+    display: inline-block;
+  }
+
+  .btn-outline:hover { border-color: var(--amber); color: var(--amber); transform: translateY(-1px); }
+
+  .hero-visual {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: fadeUp 0.9s 0.2s ease both;
+  }
+
+  .hero-icon-wrap {
+    position: relative;
+    width: 280px;
+    height: 280px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .hero-icon-wrap::before {
+    content: '';
+    position: absolute;
+    inset: -20px;
+    border: 1px solid var(--g2);
+    border-radius: 50%;
+    animation: spin 20s linear infinite;
+  }
+
+  .hero-icon-wrap::after {
+    content: '';
+    position: absolute;
+    inset: -40px;
+    border: 1px solid var(--g1);
+    border-radius: 50%;
+    animation: spin 30s linear infinite reverse;
+  }
+
+  .hero-stats {
+    display: flex;
+    gap: 2.5rem;
+    margin-top: 3rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--g2);
+  }
+
+  .stat-item {}
+  .stat-num {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 2rem;
+    color: var(--amber);
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+  .stat-label {
+    font-size: 0.75rem;
+    color: var(--grey);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-top: 3px;
+  }
+
+  /* ── MARQUEE ── */
+  .marquee-wrap {
+    background: var(--amber);
+    padding: 0.75rem 0;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .marquee-track {
+    display: inline-flex;
+    animation: marquee 20s linear infinite;
+    gap: 0;
+  }
+
+  .marquee-item {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 0.8rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--black);
+    padding: 0 2rem;
+  }
+
+  .marquee-dot {
+    color: var(--black);
+    opacity: 0.4;
+  }
+
+  /* ── SECTION COMMON ── */
+  section { padding: 7rem 4rem; }
+
+  .section-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.35em;
+    color: var(--amber);
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .section-label::before {
+    content: '';
+    display: block;
+    width: 24px;
+    height: 1px;
+    background: var(--amber);
+  }
+
+  .section-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: clamp(2.5rem, 4vw, 3.75rem);
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    color: var(--white);
+    margin-bottom: 1.5rem;
+  }
+
+  .section-title em {
+    font-style: normal;
+    color: var(--amber);
+  }
+
+  /* ── PRODUCTS ── */
+  .products { background: var(--g1); }
+
+  .products-intro {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: end;
+    margin-bottom: 4rem;
+  }
+
+  .products-desc {
+    font-size: 1rem;
+    color: var(--grey);
+    font-weight: 300;
+    line-height: 1.75;
+  }
+
+  .products-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--g2);
+  }
+
+  .product-card {
+    background: var(--g1);
+    padding: 2rem;
+    position: relative;
+    overflow: hidden;
+    transition: background 0.25s;
+    cursor: pointer;
+  }
+
+  .product-card:hover { background: var(--g2); }
+
+  .product-card:hover .product-arrow { transform: translate(3px, -3px); color: var(--amber); }
+
+  .product-icon {
+    width: 48px;
+    height: 48px;
+    margin-bottom: 1.5rem;
+    opacity: 0.9;
+  }
+
+  .product-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 1.15rem;
+    letter-spacing: 0.02em;
+    color: var(--white);
+    margin-bottom: 0.5rem;
+  }
+
+  .product-desc {
+    font-size: 0.85rem;
+    color: var(--grey);
+    line-height: 1.6;
+  }
+
+  .product-price {
+    margin-top: 1.25rem;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--amber);
+    letter-spacing: 0.05em;
+  }
+
+  .product-arrow {
+    position: absolute;
+    top: 1.5rem;
+    right: 1.5rem;
+    font-size: 1.1rem;
+    color: var(--g3);
+    transition: transform 0.2s, color 0.2s;
+  }
+
+  .product-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--amber);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s;
+  }
+
+  .product-card:hover::after { transform: scaleX(1); }
+
+  /* ── PROCESS ── */
+  .process { background: var(--black); }
+
+  .process-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2px;
+    margin-top: 4rem;
+    background: var(--g2);
+  }
+
+  .process-step {
+    background: var(--black);
+    padding: 2.5rem 2rem;
+    position: relative;
+  }
+
+  .step-num {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 4rem;
+    color: var(--g2);
+    line-height: 1;
+    margin-bottom: 1.5rem;
+    transition: color 0.2s;
+  }
+
+  .process-step:hover .step-num { color: var(--amber); opacity: 0.5; }
+
+  .step-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: var(--white);
+    letter-spacing: 0.05em;
+    margin-bottom: 0.6rem;
+  }
+
+  .step-desc {
+    font-size: 0.85rem;
+    color: var(--grey);
+    line-height: 1.65;
+  }
+
+  /* ── WHY ── */
+  .why { background: var(--g1); }
+
+  .why-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5rem;
+    align-items: center;
+    margin-top: 3rem;
+  }
+
+  .why-visual {
+    position: relative;
+  }
+
+  .why-box-main {
+    background: var(--black);
+    border: 1px solid var(--g2);
+    padding: 3rem;
+    position: relative;
+  }
+
+  .why-box-main::before {
+    content: '';
+    position: absolute;
+    top: -1px; left: 2rem;
+    width: 3rem;
+    height: 3px;
+    background: var(--amber);
+  }
+
+  .why-box-inner-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 1rem;
+    letter-spacing: 0.2em;
+    color: var(--amber);
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+  }
+
+  .spec-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.7rem 0;
+    border-bottom: 1px solid var(--g2);
+    font-size: 0.85rem;
+  }
+
+  .spec-row:last-child { border-bottom: none; }
+  .spec-key { color: var(--grey); }
+  .spec-val { color: var(--off); font-weight: 500; font-family: 'Barlow Condensed', sans-serif; font-size: 0.95rem; letter-spacing: 0.05em; }
+  .spec-val.amber { color: var(--amber); }
+
+  .why-feats {
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+  }
+
+  .feat {
+    display: flex;
+    gap: 1.25rem;
+    align-items: flex-start;
+  }
+
+  .feat-icon {
+    width: 40px;
+    height: 40px;
+    background: var(--g2);
+    border-radius: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: background 0.2s;
+  }
+
+  .feat:hover .feat-icon { background: var(--amber); }
+  .feat:hover .feat-icon svg { stroke: var(--black); }
+
+  .feat-icon svg { width: 18px; height: 18px; stroke: var(--amber); fill: none; stroke-width: 2; transition: stroke 0.2s; }
+
+  .feat-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--white);
+    letter-spacing: 0.05em;
+    margin-bottom: 0.3rem;
+  }
+
+  .feat-desc {
+    font-size: 0.85rem;
+    color: var(--grey);
+    line-height: 1.65;
+  }
+
+  /* ── FILAMENTO ── */
+  .filaments { background: var(--black); }
+
+  .fil-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.5rem;
+    margin-top: 3.5rem;
+  }
+
+  .fil-card {
+    border: 1px solid var(--g2);
+    padding: 1.75rem;
+    border-radius: 2px;
+    transition: border-color 0.2s;
+  }
+
+  .fil-card:hover { border-color: var(--amber); }
+
+  .fil-swatch {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    margin-bottom: 1rem;
+    border: 2px solid var(--g2);
+  }
+
+  .fil-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--white);
+    letter-spacing: 0.05em;
+    margin-bottom: 0.4rem;
+  }
+
+  .fil-desc {
+    font-size: 0.82rem;
+    color: var(--grey);
+    line-height: 1.6;
+  }
+
+  .fil-badge {
+    display: inline-block;
+    margin-top: 0.75rem;
+    padding: 0.2rem 0.6rem;
+    background: var(--g2);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--grey);
+    border-radius: 2px;
+  }
+
+  /* ── DEPOIMENTOS ── */
+  .testimonials { background: var(--g1); }
+
+  .test-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+    margin-top: 3.5rem;
+  }
+
+  .test-card {
+    background: var(--black);
+    border: 1px solid var(--g2);
+    padding: 2rem;
+    position: relative;
+    border-radius: 2px;
+  }
+
+  .test-quote {
+    font-size: 2rem;
+    color: var(--amber);
+    font-family: Georgia, serif;
+    line-height: 1;
+    margin-bottom: 1rem;
+    opacity: 0.6;
+  }
+
+  .test-text {
+    font-size: 0.9rem;
+    color: var(--grey);
+    line-height: 1.7;
+    font-style: italic;
+    margin-bottom: 1.5rem;
+  }
+
+  .test-author {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 0.85rem;
+    letter-spacing: 0.08em;
+    color: var(--off);
+  }
+
+  .test-city {
+    font-size: 0.78rem;
+    color: var(--g3);
+    margin-top: 2px;
+  }
+
+  .stars { color: var(--amber); font-size: 0.75rem; margin-bottom: 0.75rem; letter-spacing: 0.1em; }
+
+  /* ── CTA ── */
+  .cta-section {
+    background: var(--black);
+    padding: 7rem 4rem;
+    position: relative;
+    overflow: hidden;
+    text-align: center;
+  }
+
+  .cta-section::before {
+    content: 'STRATO';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 22vw;
+    color: var(--g1);
+    white-space: nowrap;
+    pointer-events: none;
+    user-select: none;
+    letter-spacing: -0.04em;
+  }
+
+  .cta-section .section-label { justify-content: center; }
+  .cta-section .section-label::before { display: none; }
+
+  .cta-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: clamp(2.5rem, 5vw, 5rem);
+    color: var(--white);
+    letter-spacing: -0.02em;
+    line-height: 0.95;
+    margin-bottom: 1.5rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  .cta-title em { font-style: normal; color: var(--amber); }
+
+  .cta-sub {
+    font-size: 1rem;
+    color: var(--grey);
+    margin-bottom: 2.5rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  .cta-btns {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--g1);
+    border-top: 1px solid var(--g2);
+    padding: 4rem;
+  }
+
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 3rem;
+    margin-bottom: 3rem;
+  }
+
+  .footer-logo .top {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 1.5rem;
+    color: var(--white);
+    letter-spacing: -0.02em;
+  }
+
+  .footer-logo .bot {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 300;
+    font-size: 1.1rem;
+    color: var(--amber);
+    letter-spacing: 0.15em;
+  }
+
+  .footer-tagline {
+    font-size: 0.85rem;
+    color: var(--g3);
+    margin-top: 1rem;
+    line-height: 1.6;
+    font-style: italic;
+  }
+
+  .footer-col h4 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 0.75rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--grey);
+    margin-bottom: 1.25rem;
+  }
+
+  .footer-col ul { list-style: none; }
+  .footer-col ul li { margin-bottom: 0.6rem; }
+  .footer-col ul a {
+    font-size: 0.87rem;
+    color: var(--g3);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .footer-col ul a:hover { color: var(--amber); }
+
+  .footer-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 2rem;
+    border-top: 1px solid var(--g2);
+    font-size: 0.78rem;
+    color: var(--g3);
+  }
+
+  .footer-bottom a { color: var(--amber); text-decoration: none; }
+
+  /* ── AMBER BAR LEFT ── */
+  .amber-bar {
+    position: fixed;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: linear-gradient(to bottom, transparent 0%, var(--amber) 30%, var(--amber) 70%, transparent 100%);
+    opacity: 0.5;
+    z-index: 50;
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+  }
+
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-50%); }
+  }
+
+  @keyframes pulse-amber {
+    0%, 100% { opacity: 0.6; }
+    50%       { opacity: 1; }
+  }
+</style>
+</head>
+<body>
+
+<div class="amber-bar"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">
+    <span class="top">STRATO</span>
+    <span class="bot">PLASTICA</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#produtos">Produtos</a></li>
+    <li><a href="#bike">Bicicleta</a></li>
+    <li><a href="#garmin">Garmin</a></li>
+    <li><a href="#processo">Processo</a></li>
+    <li><a href="#sobre">Sobre</a></li>
+    <li><a href="#contato" class="nav-cta">Solicitar orçamento</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-eyebrow">Impressão 3D Artesanal</div>
+    <h1 class="hero-title">
+      STRATO
+      <span>PLASTICA</span>
+    </h1>
+    <p class="hero-sub">
+      Cada peça produzida <strong>camada por camada</strong>, com filamento premium e atenção real ao acabamento.
+      Do clip de cabo ao vaso decorativo — feito sob demanda, entregue com precisão.
+    </p>
+    <div class="hero-btns">
+      <a href="#produtos" class="btn-primary">Ver produtos</a>
+      <a href="#processo" class="btn-outline">Como funciona</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-item">
+        <div class="stat-num">3D</div>
+        <div class="stat-label">Impressão FDM</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">48h</div>
+        <div class="stat-label">Produção média</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">100%</div>
+        <div class="stat-label">Inspecionado</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-visual">
+    <div class="hero-icon-wrap">
+      <svg width="200" height="200" viewBox="0 0 200 200" fill="none">
+        <polygon points="100,20 168,130 32,130" stroke="#EF9F27" stroke-width="2.5" fill="none"/>
+        <line x1="46"  y1="112" x2="154" y2="112" stroke="#EF9F27" stroke-width="2.5"/>
+        <line x1="58"  y1="94"  x2="142" y2="94"  stroke="#EF9F27" stroke-width="2" opacity="0.75"/>
+        <line x1="70"  y1="76"  x2="130" y2="76"  stroke="#EF9F27" stroke-width="1.6" opacity="0.55"/>
+        <line x1="82"  y1="58"  x2="118" y2="58"  stroke="#EF9F27" stroke-width="1.2" opacity="0.35"/>
+        <line x1="92"  y1="40"  x2="108" y2="40"  stroke="#EF9F27" stroke-width="0.8" opacity="0.2"/>
+        <circle cx="100" cy="20" r="5" fill="#EF9F27"/>
+        <circle cx="100" cy="20" r="12" stroke="#EF9F27" stroke-width="0.5" opacity="0.3"/>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <span class="marquee-item">Impressão 3D</span><span class="marquee-dot">·</span>
+    <span class="marquee-item">Filamento Premium</span><span class="marquee-dot">·</span>
+    <span class="marquee-item">Envio para Todo Brasil</span><span class="marquee-dot">·</span>
+    <span class="marquee-item">Sob Demanda</span><span class="marquee-dot">·</span>
+    <span class="marquee-item">PLA Matte</span><span class="marquee-dot">·</span>
+    <span class="marquee-item">PLA Silk</span><span class="marquee-dot">·</span>
+    <span class="marquee-item">PETG</span><span class="marquee-dot">·</span>
+    <span class="marquee-item">Personalizado</span><span class="marquee-dot">·</span>
+    <span class="marquee-item">Artesanal</span><span class="marquee-dot">·</span>
+    <span class="marquee-item">Alta Precisão</span><span class="marquee-dot">·</span>
+    <span class="marquee-item">Acabamento Preciso</span><span class="marquee-dot">·</span>
+    <span class="marquee-item">Impressão 3D</span><span class="marquee-dot">·</span>
+    <span class="marquee-item">Filamento Premium</span><span class="marquee-dot">·</span>
+    <span class="marquee-item">Envio para Todo Brasil</span><span class="marquee-dot">·</span>
+    <span class="marquee-item">Sob Demanda</span><span class="marquee-dot">·</span>
+    <span class="marquee-item">PLA Matte</span><span class="marquee-dot">·</span>
+    <span class="marquee-item">PLA Silk</span><span class="marquee-dot">·</span>
+    <span class="marquee-item">PETG</span><span class="marquee-dot">·</span>
+    <span class="marquee-item">Personalizado</span><span class="marquee-dot">·</span>
+    <span class="marquee-item">Artesanal</span><span class="marquee-dot">·</span>
+  </div>
+</div>
+
+<!-- PRODUTOS -->
+<section class="products" id="produtos">
+  <div class="products-intro">
+    <div>
+      <div class="section-label">Catálogo</div>
+      <h2 class="section-title">O que a<br><em>Stratoplastica</em><br>produz</h2>
+    </div>
+    <p class="products-desc">
+      Cada item é fabricado sob demanda, com filamento selecionado para o uso específico.
+      De organização e decoração a acessórios de bicicleta, ecossistema Garmin e peças para maker —
+      nada fica em estoque esperando. Cada peça começa quando você pede.
+    </p>
+  </div>
+
+  <div class="products-grid">
+    <div class="product-card">
+      <div class="product-arrow">↗</div>
+      <svg class="product-icon" viewBox="0 0 48 48" fill="none" stroke="#EF9F27" stroke-width="2">
+        <rect x="8" y="20" width="32" height="6" rx="3"/>
+        <rect x="12" y="30" width="24" height="6" rx="3"/>
+        <rect x="16" y="10" width="16" height="6" rx="3"/>
+      </svg>
+      <div class="product-name">Organização de Mesa</div>
+      <div class="product-desc">Clips de cabo, suportes, organizadores modulares e acessórios de setup.</div>
+      <div class="product-price">A partir de R$ 22</div>
+    </div>
+
+    <div class="product-card">
+      <div class="product-arrow">↗</div>
+      <svg class="product-icon" viewBox="0 0 48 48" fill="none" stroke="#EF9F27" stroke-width="2">
+        <path d="M16 38 Q12 24 20 14 Q24 8 28 14 Q36 24 32 38 Z"/>
+        <line x1="16" y1="38" x2="32" y2="38"/>
+      </svg>
+      <div class="product-name">Decoração</div>
+      <div class="product-desc">Vasos geométricos modo-vaso, luminárias LED, porta-joias e objetos decorativos.</div>
+      <div class="product-price">A partir de R$ 35</div>
+    </div>
+
+    <div class="product-card">
+      <div class="product-arrow">↗</div>
+      <svg class="product-icon" viewBox="0 0 48 48" fill="none" stroke="#EF9F27" stroke-width="2">
+        <rect x="10" y="10" width="12" height="12" rx="2"/>
+        <rect x="26" y="10" width="12" height="12" rx="2"/>
+        <rect x="10" y="26" width="12" height="12" rx="2"/>
+        <rect x="26" y="26" width="12" height="12" rx="2"/>
+      </svg>
+      <div class="product-name">Setup Gamer</div>
+      <div class="product-desc">Suporte de controle, fone de ouvido, gestão de cabos e acessórios de setup.</div>
+      <div class="product-price">A partir de R$ 35</div>
+    </div>
+
+    <div class="product-card">
+      <div class="product-arrow">↗</div>
+      <svg class="product-icon" viewBox="0 0 48 48" fill="none" stroke="#EF9F27" stroke-width="2">
+        <circle cx="24" cy="24" r="10"/>
+        <circle cx="24" cy="24" r="4"/>
+        <line x1="24" y1="8" x2="24" y2="14"/>
+        <line x1="24" y1="34" x2="24" y2="40"/>
+        <line x1="8" y1="24" x2="14" y2="24"/>
+        <line x1="34" y1="24" x2="40" y2="24"/>
+      </svg>
+      <div class="product-name">Fidget & Brinquedos</div>
+      <div class="product-desc">Cubos articulados, dragões flexíveis, spinners e brinquedos print-in-place.</div>
+      <div class="product-price">A partir de R$ 25</div>
+    </div>
+
+    <div class="product-card">
+      <div class="product-arrow">↗</div>
+      <svg class="product-icon" viewBox="0 0 48 48" fill="none" stroke="#EF9F27" stroke-width="2">
+        <path d="M12 36 L12 16 Q12 10 18 10 L30 10 Q36 10 36 16 L36 36"/>
+        <line x1="8" y1="36" x2="40" y2="36"/>
+        <line x1="20" y1="22" x2="28" y2="22"/>
+      </svg>
+      <div class="product-name">Personalizados</div>
+      <div class="product-desc">Chaveiros com nome, plaquinhas, presentes e peças sob encomenda.</div>
+      <div class="product-price">A partir de R$ 18</div>
+    </div>
+
+    <div class="product-card">
+      <div class="product-arrow">↗</div>
+      <svg class="product-icon" viewBox="0 0 48 48" fill="none" stroke="#EF9F27" stroke-width="2">
+        <rect x="10" y="28" width="28" height="12" rx="2"/>
+        <rect x="16" y="18" width="16" height="10"/>
+        <rect x="20" y="10" width="8" height="8"/>
+      </svg>
+      <div class="product-name">Cozinha & Casa</div>
+      <div class="product-desc">Porta-esponja, suporte de sabonete, gancho de xícara e organização de gaveta.</div>
+      <div class="product-price">A partir de R$ 20</div>
+    </div>
+
+    <div class="product-card">
+      <div class="product-arrow">↗</div>
+      <svg class="product-icon" viewBox="0 0 48 48" fill="none" stroke="#EF9F27" stroke-width="2">
+        <circle cx="24" cy="20" r="8"/>
+        <path d="M12 38 Q12 28 24 28 Q36 28 36 38"/>
+      </svg>
+      <div class="product-name">Pets</div>
+      <div class="product-desc">Comedouro lento, plaquinha de identificação, dispenser de ração e brinquedos.</div>
+      <div class="product-price">A partir de R$ 18</div>
+    </div>
+
+    <div class="product-card">
+      <div class="product-arrow">↗</div>
+      <svg class="product-icon" viewBox="0 0 48 48" fill="none" stroke="#EF9F27" stroke-width="2">
+        <polygon points="24,8 40,36 8,36"/>
+        <line x1="14" y1="28" x2="34" y2="28"/>
+        <line x1="18" y1="20" x2="30" y2="20"/>
+        <circle cx="24" cy="8" r="2" fill="#EF9F27"/>
+      </svg>
+      <div class="product-name">Sob Encomenda</div>
+      <div class="product-desc">Traga seu arquivo STL ou sua ideia. Orçamento em até 4h em dias úteis.</div>
+      <div class="product-price">Consulte</div>
+    </div>
+
+    <div class="product-card">
+      <div class="product-arrow">↗</div>
+      <svg class="product-icon" viewBox="0 0 48 48" fill="none" stroke="#EF9F27" stroke-width="2">
+        <circle cx="16" cy="36" r="7"/>
+        <circle cx="36" cy="36" r="7"/>
+        <path d="M23 36 L28 20 L36 20"/>
+        <path d="M16 29 L20 16 L30 14 L36 29"/>
+        <line x1="20" y1="22" x2="30" y2="22"/>
+      </svg>
+      <div class="product-name">Bicicleta</div>
+      <div class="product-desc">Suporte de parede e chão, suporte de celular e Garmin, porta-garrafa, protetor de quadro e acessórios.</div>
+      <div class="product-price">A partir de R$ 22</div>
+    </div>
+
+    <div class="product-card">
+      <div class="product-arrow">↗</div>
+      <svg class="product-icon" viewBox="0 0 48 48" fill="none" stroke="#EF9F27" stroke-width="2">
+        <rect x="12" y="10" width="24" height="18" rx="3"/>
+        <circle cx="24" cy="19" r="4"/>
+        <line x1="24" y1="28" x2="24" y2="34"/>
+        <rect x="16" y="34" width="16" height="5" rx="2"/>
+        <line x1="12" y1="19" x2="8"  y2="19"/>
+        <line x1="36" y1="19" x2="40" y2="19"/>
+      </svg>
+      <div class="product-name">Garmin</div>
+      <div class="product-desc">Estação de carga, dock com organização de cabos, suporte de mesa, case de viagem e pulseiras.</div>
+      <div class="product-price">A partir de R$ 28</div>
+    </div>
+
+    <div class="product-card">
+      <div class="product-arrow">↗</div>
+      <svg class="product-icon" viewBox="0 0 48 48" fill="none" stroke="#EF9F27" stroke-width="2">
+        <rect x="6"  y="30" width="12" height="10" rx="2"/>
+        <rect x="18" y="22" width="12" height="18" rx="2"/>
+        <rect x="30" y="14" width="12" height="26" rx="2"/>
+        <circle cx="12" cy="20" r="4"/>
+        <line x1="12" y1="24" x2="12" y2="30"/>
+        <line x1="6"  y1="20" x2="2"  y2="20"/>
+        <line x1="18" y1="20" x2="16" y2="20"/>
+      </svg>
+      <div class="product-name">Maker & Robótica</div>
+      <div class="product-desc">Cases para Arduino e Raspberry Pi, chassis de robô, garra articulada, suportes de servo e componentes.</div>
+      <div class="product-price">A partir de R$ 18</div>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESSO -->
+<section class="process" id="processo">
+  <div class="section-label">Como funciona</div>
+  <h2 class="section-title">Do pedido à<br><em>sua porta</em></h2>
+
+  <div class="process-grid">
+    <div class="process-step">
+      <div class="step-num">01</div>
+      <div class="step-title">Pedido confirmado</div>
+      <div class="step-desc">Você compra. Pagamento confirmado. Produção inicia.</div>
+    </div>
+    <div class="process-step">
+      <div class="step-num">02</div>
+      <div class="step-title">Fatiamento e setup</div>
+      <div class="step-desc">Selecionamos o filamento ideal, ajustamos cada parâmetro de impressão e preparamos o equipamento.</div>
+    </div>
+    <div class="process-step">
+      <div class="step-num">03</div>
+      <div class="step-title">Impressão e controle</div>
+      <div class="step-desc">Cada camada é produzida com precisão. Qualquer imperfeição é detectada e corrigida antes da próxima etapa.</div>
+    </div>
+    <div class="process-step">
+      <div class="step-num">04</div>
+      <div class="step-title">Inspeção e envio</div>
+      <div class="step-desc">Cada peça é inspecionada antes de embalar. Embalagem protetora com rastreio enviado no mesmo dia.</div>
+    </div>
+  </div>
+</section>
+
+<!-- POR QUE NÓS -->
+<section class="why" id="sobre">
+  <div class="section-label">Diferenciais</div>
+  <h2 class="section-title">Por que a<br><em>Stratoplastica</em></h2>
+
+  <div class="why-grid">
+    <div class="why-visual">
+      <div class="why-box-main">
+        <div class="why-box-inner-title">Ficha técnica</div>
+        <div class="spec-row"><span class="spec-key">Precisão de camada</span><span class="spec-val">0,05 – 0,35 mm</span></div>
+        <div class="spec-row"><span class="spec-key">Filamentos</span><span class="spec-val">PLA Matte · Silk · PETG</span></div>
+        <div class="spec-row"><span class="spec-key">Tolerância filamento</span><span class="spec-val">± 0,02 mm</span></div>
+        <div class="spec-row"><span class="spec-key">Prazo de produção</span><span class="spec-val">1 – 3 dias úteis</span></div>
+        <div class="spec-row"><span class="spec-key">Envio nacional</span><span class="spec-val">Correios</span></div>
+        <div class="spec-row"><span class="spec-key">Entrega local</span><span class="spec-val amber">Uber · Retirada</span></div>
+      </div>
+    </div>
+
+    <div class="why-feats">
+      <div class="feat">
+        <div class="feat-icon">
+          <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <div>
+          <div class="feat-title">Filamento premium, não genérico</div>
+          <div class="feat-desc">Usamos fabricantes nacionais de alto padrão — tolerância ±0,02mm e zero impurezas. A diferença no acabamento é visível.</div>
+        </div>
+      </div>
+      <div class="feat">
+        <div class="feat-icon">
+          <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <div>
+          <div class="feat-title">Inspeção peça por peça</div>
+          <div class="feat-desc">Nenhuma peça sai sem passar por inspeção visual. Defeito detectado = impressão refeita. Custo nosso, não seu.</div>
+        </div>
+      </div>
+      <div class="feat">
+        <div class="feat-icon">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </div>
+        <div>
+          <div class="feat-title">Produção rápida e transparente</div>
+          <div class="feat-desc">Informamos quando a impressão inicia e quando o pedido é despachado. Envio pelos Correios para todo o Brasil, ou Uber para entregas em Porto Alegre.</div>
+        </div>
+      </div>
+      <div class="feat">
+        <div class="feat-icon">
+          <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        </div>
+        <div>
+          <div class="feat-title">Atendimento humano e real</div>
+          <div class="feat-desc">Sem bot, sem resposta automática fria. Uma pessoa real responde, avalia e resolve — especialmente em personalizados e encomendas.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FILAMENTOS -->
+<section class="filaments" id="materiais">
+  <div class="section-label">Materiais</div>
+  <h2 class="section-title">Filamento certo<br>para cada <em>peça</em></h2>
+
+  <div class="fil-grid">
+    <div class="fil-card">
+      <div class="fil-swatch" style="background:#2C2C2A;border-color:#48483E"></div>
+      <div class="fil-name">PLA MATTE</div>
+      <div class="fil-desc">Acabamento fosco premium. Esconde linhas de camada, visual de produto fabricado. Ideal para organização e setup.</div>
+      <div class="fil-badge">Utilitário</div>
+    </div>
+    <div class="fil-card">
+      <div class="fil-swatch" style="background:linear-gradient(135deg, #C8A800, #EF9F27, #C87D00);border-color:#EF9F27"></div>
+      <div class="fil-name">PLA SILK</div>
+      <div class="fil-desc">Brilho metálico intenso. Efeito dourado, cobre ou prateado. Ideal para decorativos, vasos e presentes.</div>
+      <div class="fil-badge">Decorativo</div>
+    </div>
+    <div class="fil-card">
+      <div class="fil-swatch" style="background:#1A1A18;border-color:#2E2E2A"></div>
+      <div class="fil-name">PETG</div>
+      <div class="fil-desc">Alta resistência ao impacto e calor. Não deforma sob carga. Ideal para suportes, clips e peças funcionais.</div>
+      <div class="fil-badge">Funcional</div>
+    </div>
+    <div class="fil-card">
+      <div class="fil-swatch" style="background:#F0EEE0;border-color:#E0DED0"></div>
+      <div class="fil-name">PLA TRANSLÚCIDO</div>
+      <div class="fil-desc">Deixa a luz atravessar de forma uniforme. Exclusivo para luminárias e difusores LED decorativos.</div>
+      <div class="fil-badge">Luminária</div>
+    </div>
+  </div>
+</section>
+
+<!-- DEPOIMENTOS -->
+<section class="testimonials">
+  <div class="section-label">Avaliações</div>
+  <h2 class="section-title">O que dizem<br>os <em>clientes</em></h2>
+
+  <div class="test-grid">
+    <div class="test-card">
+      <div class="stars">★★★★★</div>
+      <div class="test-quote">"</div>
+      <div class="test-text">Comprei o organizador Gridfinity e chegou perfeito. Encaixe impecável, acabamento fosco muito melhor que os importados que já comprei. Recomendo muito.</div>
+      <div class="test-author">Carlos M.</div>
+      <div class="test-city">São Paulo, SP</div>
+    </div>
+    <div class="test-card">
+      <div class="stars">★★★★★</div>
+      <div class="test-quote">"</div>
+      <div class="test-text">Pedi o vaso dourado de Natal como presente para minha mãe. Ela achou que era de loja de decoração. O PLA Silk é realmente diferente — parece metal de verdade.</div>
+      <div class="test-author">Ana Paula R.</div>
+      <div class="test-city">RS</div>
+    </div>
+    <div class="test-card">
+      <div class="stars">★★★★★</div>
+      <div class="test-quote">"</div>
+      <div class="test-text">O cubo articulado print-in-place chegou perfeito, as juntas já vinham soltas. Meus filhos enlouqueceram. Já fiz um segundo pedido com cores diferentes.</div>
+      <div class="test-author">Ricardo T.</div>
+      <div class="test-city">Curitiba, PR</div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section" id="contato">
+  <div class="section-label">Vamos começar</div>
+  <h2 class="cta-title">Sua ideia.<br>Nossa <em>precisão.</em></h2>
+  <p class="cta-sub">Do filamento ao objeto. Sem atalhos.</p>
+  <div class="cta-btns">
+    <a href="#" class="btn-primary">Ver produtos</a>
+    <a href="#" class="btn-outline">Solicitar orçamento</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div>
+      <div class="footer-logo">
+        <div class="top">STRATO</div>
+        <div class="bot">PLASTICA</div>
+      </div>
+      <p class="footer-tagline">"Cada camada, calculada.<br>Cada peça, precisa."</p>
+    </div>
+    <div class="footer-col">
+      <h4>Produtos</h4>
+      <ul>
+        <li><a href="#">Organização</a></li>
+        <li><a href="#">Decoração</a></li>
+        <li><a href="#">Setup Gamer</a></li>
+        <li><a href="#">Bicicleta</a></li>
+        <li><a href="#">Garmin</a></li>
+        <li><a href="#">Maker & Robótica</a></li>
+        <li><a href="#">Personalizados</a></li>
+        <li><a href="#">Sob Encomenda</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Canais de Venda</h4>
+      <ul>
+        <li><a href="#">Mercado Livre</a></li>
+        <li><a href="#">Shopee</a></li>
+        <li><a href="#">Instagram</a></li>
+
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Contato</h4>
+      <ul>
+        <li><a href="#">@stratoplastica</a></li>
+        <li><a href="#">ola@stratoplastica.com.br</a></li>
+        <li><a href="#">stratoplastica.com.br</a></li>
+        <li><a href="#">Resposta em até 4h</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 Stratoplastica · stratoplastica.com.br</span>
+    <span>Impressão 3D artesanal com <span style="color:var(--amber)">♥</span></span>
+  </div>
+</footer>
+
+</body>
+</html>
